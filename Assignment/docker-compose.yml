@@ -1,0 +1,27 @@
+services:
+  backend:
+    image: python:3.11-slim
+    ports:
+      - "8051:8051"
+    volumes:
+      - .:/app
+    working_dir: /app/backend
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: >
+      sh -c "pip install --no-cache-dir -r ../requirements.txt && python -m spacy download en_core_web_sm && uvicorn main:app --host 0.0.0.0 --port 8051"
+
+  frontend:
+    image: python:3.11-slim
+    ports:
+      - "8502:8502"
+    volumes:
+      - .:/app
+    working_dir: /app/frontend
+    environment:
+      - API_BASE_URL=http://backend:8051
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - backend
+    command: >
+      sh -c "pip install --no-cache-dir -r ../requirements.txt && streamlit run app.py --server.port 8502 --server.address 0.0.0.0"
